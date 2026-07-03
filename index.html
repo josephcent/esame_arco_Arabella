@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>Esame Finale – Tiro con l'Arco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #0b1324;
+      --color-bg-deep: #07101f;
+      --color-surface: #12203a;
+      --color-text: #f8fafc;
+      --color-text-secondary: #dbe7ff;
+      --color-text-muted: #9fb3d9;
+      --color-accent-1: #f59e0b;
+      --color-accent-2: #38bdf8;
+      --color-accent-3: #22c55e;
+      --color-glass-bg: rgba(255,255,255,0.08);
+      --color-glass-border: rgba(255,255,255,0.12);
+      --color-vignette: rgba(0,0,0,0.42);
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #0b1324; --color-text: #f8fafc; --glow-color-rgb: 245,158,11; --font-body: 'Plus Jakarta Sans', sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { background: var(--color-bg); margin: 0; }
+    body { font-family: var(--font-body); color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+    .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+    .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1180px; padding: clamp(1.6rem, 3.6vw, 3.6rem); }
+    .nav-controls { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: rgba(8,15,31,.55); backdrop-filter: blur(12px); padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); }
+    .nav-btn { width: 40px; height: 40px; border: none; background: rgba(255,255,255,.06); color: #f59e0b; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+    .slide-dots { display: flex; gap: 8px; }
+    .slide-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); cursor: pointer; transition: .3s; }
+    .slide-dots .dot.active { background: #f59e0b; transform: scale(1.25); }
+    .slide-counter { font-size: .84rem; color: #b8c7e6; min-width: 42px; text-align: center; }
+    .reveal { opacity: 0; transform: translateY(20px); }
+    @keyframes float-slow { 0% { transform: translate(0,0) scale(1);} 25% { transform: translate(60px,-50px) scale(1.12);} 50% { transform: translate(-40px,40px) scale(.92);} 75% { transform: translate(45px,18px) scale(1.06);} 100% { transform: translate(0,0) scale(1);} }
+    @keyframes float-drift { 0% { transform: translate(0,0) scale(1) rotate(0deg);} 33% { transform: translate(-50px,-60px) scale(1.12) rotate(3deg);} 66% { transform: translate(38px,28px) scale(.9) rotate(-2deg);} 100% { transform: translate(0,0) scale(1) rotate(0deg);} }
+    @keyframes float { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-14px);} }
+    @keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(56,189,248,.24);} 50% { box-shadow: 0 0 0 12px rgba(56,189,248,0);} }
+    .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(84px); animation: float-slow 12s ease-in-out infinite; }
+    .blob:nth-child(2) { animation: float-drift 16s ease-in-out infinite; }
+    .blob:nth-child(3) { animation: float-slow 20s ease-in-out infinite reverse; }
+    .slide::before { content: ''; position: absolute; inset: 0; z-index: 1; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-repeat: repeat; background-size: 256px 256px; opacity: .03; mix-blend-mode: overlay; pointer-events:none; }
+    .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.42) 100%); pointer-events:none; }
+    .hero-emblem { width: 192px; height: 192px; margin: 0 auto 1.2rem; position: relative; animation: float 3.8s ease-in-out infinite; display: grid; place-items: center; }
+    .hero-emblem::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.22), rgba(255,255,255,.05) 46%, rgba(255,255,255,.02) 64%, transparent 68%), linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 20px 60px rgba(0,0,0,.22), inset 0 0 0 1px rgba(255,255,255,.04); }
+    .hero-emblem .target-ring, .hero-emblem .target-ring::before, .hero-emblem .target-ring::after { position: absolute; border-radius: 50%; content: ''; }
+    .hero-emblem .target-ring { width: 138px; height: 138px; background: radial-gradient(circle, rgba(255,255,255,.98) 0 16%, #38bdf8 16% 34%, #f59e0b 34% 52%, rgba(255,255,255,.92) 52% 70%, rgba(255,255,255,.06) 70% 100%); box-shadow: 0 0 0 8px rgba(255,255,255,.06), 0 0 32px rgba(56,189,248,.18); }
+    .hero-emblem .target-ring::before { inset: -14px; border: 2px solid rgba(255,255,255,.22); }
+    .hero-emblem .target-ring::after { inset: 54px; background: #07101f; box-shadow: inset 0 0 0 6px rgba(255,255,255,.16); }
+    .hero-emblem .spark { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #f8fafc; box-shadow: 0 0 18px rgba(255,255,255,.75); }
+    .hero-emblem .spark.spark-1 { top: 30px; right: 42px; }
+    .hero-emblem .spark.spark-2 { bottom: 36px; left: 30px; width: 7px; height: 7px; opacity: .8; }
+    .hero-emblem .spark.spark-3 { top: 50px; left: 34px; width: 6px; height: 6px; opacity: .65; }
+    .fitarco-badge { display: inline-flex; align-items: center; gap: .72rem; padding: .78rem 1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.07); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+    .fitarco-mark { width: 42px; height: 42px; border-radius: 50%; position: relative; background: conic-gradient(from 210deg, #22c55e, #38bdf8, #f59e0b, #22c55e); box-shadow: inset 0 0 0 3px rgba(255,255,255,.82), 0 0 22px rgba(56,189,248,.24); flex: 0 0 auto; }
+    .fitarco-mark::before { content: ''; position: absolute; inset: 10px; border-radius: 50%; background: #07101f; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); }
+    .fitarco-mark::after { content: ''; position: absolute; width: 18px; height: 3px; border-radius: 999px; background: #f8fafc; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-32deg); box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+    .fitarco-label { text-align: left; line-height: 1.15; }
+    .fitarco-label small { display: block; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: .2rem; }
+    .fitarco-label strong { display: block; font-size: .98rem; color: var(--color-text-secondary); }
+    .glass { background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    .deco-shape { position:absolute; border-radius:50%; filter: blur(2px); opacity:.16; z-index:1; }
+    .timeline::before { content:''; position:absolute; left:18px; top:10px; bottom:10px; width:2px; background: linear-gradient(180deg, #38bdf8, rgba(255,255,255,.15)); }
+    .timeline-item { position:relative; padding-left:56px; }
+    .timeline-item::before { content:''; position:absolute; left:8px; top:6px; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#38bdf8); box-shadow:0 0 0 6px rgba(255,255,255,.05); }
+    .bar-track { height: 16px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg,#f59e0b,#38bdf8); }
+    .tag { display:inline-flex; padding:.45rem .8rem; border-radius:999px; border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); font-size:.85rem; color:#dbe7ff; }
+    @media (max-width: 900px) { .desktop-2, .desktop-3, .desktop-4 { grid-template-columns: 1fr !important; } .hero-emblem { width:156px; height:156px; } .fitarco-badge { transform: scale(.96); transform-origin: center top; } }
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+<div class="deck">
+
+  <div class="slide active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:520px;height:520px;top:-120px;right:-80px;background:var(--color-accent-1);opacity:.14;"></div>
+      <div class="blob" style="width:320px;height:320px;bottom:-90px;left:-60px;background:var(--color-accent-2);opacity:.12;"></div>
+      <div class="blob" style="width:220px;height:220px;top:38%;left:14%;background:var(--color-accent-3);opacity:.10;"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content text-center">
+  <div class="flex justify-between items-start mb-6">
+    <div class="inline-flex items-center gap-3">
+      <img src="Logo-Fitarco-768x403.jpg"
+           alt="Logo FITARCO"
+           style="width:120px;height:auto;border-radius:14px;
+                  background:#ffffff;padding:6px;
+                  box-shadow:0 14px 40px rgba(0,0,0,.45);"
+           class="reveal" />
+    </div>
+    <div class="text-right text-text-secondary text-sm
+                uppercase tracking-[3px] reveal">
+      Corso allenatori di primo livello
+    </div>
+  </div>
+
+  <h1 class="font-display text-[clamp(2.4rem,5.8vw,5.1rem)]
+             font-black bg-linear-to-br from-accent-1 via-accent-2
+             to-accent-3 bg-clip-text text-transparent
+             tracking-tight mb-3 reveal">
+    Arabella Martorana Genuardi
+  </h1>
+
+  <p class="text-[clamp(1rem,1.7vw,1.35rem)]
+            text-text-secondary reveal">
+    Project work per principianti, bambini e adulti
+  </p>
+
+  <p class="text-[clamp(.84rem,1.2vw,1rem)] uppercase
+            tracking-[5px] text-text-muted mt-4 reveal">
+    Sicurezza -  tecnica -  gradualità -  inclusione
+  </p>
+</div>
+  </div>
+
+  <div class="slide" data-slide="2">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-90px;right:-80px;background:var(--color-accent-2);opacity:.08;"></div>
+      <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-50px;background:var(--color-accent-1);opacity:.07;"></div>
+    </div>
+    <div class="deco-shape" data-speed="0.03" style="width:130px;height:130px;top:18%;right:10%;background:rgba(56,189,248,.22);"></div>
+    <div class="deco-shape" data-speed="0.05" style="width:90px;height:90px;bottom:18%;left:7%;background:rgba(245,158,11,.24);"></div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4.2vw,3rem)] font-bold mb-3 reveal">Obiettivo del project work</h2>
+      <p class="text-lg text-text-secondary max-w-[850px] reveal">La lezione introduce i principianti al tiro con l'arco trasmettendo basi tecniche, sicurezza, concentrazione, rispetto delle regole e consapevolezza del corpo, nel rispetto delle normative FITARCO.</p>
+      <div class="grid desktop-4 grid-cols-4 gap-5 mt-8">
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">⏱️</div><div class="text-4xl font-extrabold text-accent-1">60'</div><div class="uppercase tracking-[3px] text-sm text-text-muted mt-2">Durata lezione</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">🛡️</div><div class="text-2xl font-bold">Sicurezza</div><div class="text-sm text-text-secondary mt-2">Linea di tiro, comandi, recupero frecce e controllo attrezzatura</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">🎯</div><div class="text-2xl font-bold">Gesto base</div><div class="text-sm text-text-secondary mt-2">Posizione, impugnatura, trazione, mira, rilascio, follow through</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">🤝</div><div class="text-2xl font-bold">Approccio adattato</div><div class="text-sm text-text-secondary mt-2">Bambini in modalità ludica, adulti con focus tecnico e consapevole</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="3">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:330px;height:330px;top:-80px;left:-50px;background:var(--color-accent-3);opacity:.08;"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-60px;right:-40px;background:var(--color-accent-2);opacity:.07;"></div>
+    </div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-7 reveal">Agenda della seduta</h2>
+      <div class="grid desktop-2 grid-cols-2 gap-6">
+        <div class="glass rounded-3xl p-7 reveal"><div class="text-sm uppercase tracking-[3px] text-text-muted mb-2">1</div><div class="text-2xl font-bold mb-2">Accoglienza</div><div class="text-text-secondary">Presentazione partecipanti, introduzione alla disciplina, regole base di sicurezza e materiali.</div></div>
+        <div class="glass rounded-3xl p-7 reveal"><div class="text-sm uppercase tracking-[3px] text-text-muted mb-2">2</div><div class="text-2xl font-bold mb-2">Riscaldamento</div><div class="text-text-secondary">Mobilità articolare, coordinazione, giochi motori, bastone, corda, elastico, postura ed equilibrio.</div></div>
+        <div class="glass rounded-3xl p-7 reveal"><div class="text-sm uppercase tracking-[3px] text-text-muted mb-2">3</div><div class="text-2xl font-bold mb-2">Attività tecnica</div><div class="text-text-secondary">Apprendimento senza arco, simulazione del gesto e primo tiro a distanza ridotta in serie da 3 frecce.</div></div>
+        <div class="glass rounded-3xl p-7 reveal"><div class="text-sm uppercase tracking-[3px] text-text-muted mb-2">4</div><div class="text-2xl font-bold mb-2">Defaticamento</div><div class="text-text-secondary">Respirazione lenta, stretching di spalle e dorso, feedback finale e consolidamento del gesto.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="4">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:400px;height:400px;top:-120px;right:-90px;background:var(--color-accent-1);opacity:.08;"></div>
+      <div class="blob" style="width:240px;height:240px;bottom:-40px;left:-20px;background:var(--color-accent-2);opacity:.06;"></div>
+    </div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-3 reveal">Obiettivi formativi</h2>
+      <p class="text-lg text-text-secondary max-w-[860px] reveal">La prima lezione costruisce le basi tecniche corrette, sviluppa fiducia e motivazione e orienta l'allievo verso un apprendimento progressivo, efficace e sicuro.</p>
+      <div class="grid desktop-3 grid-cols-3 gap-5 mt-8">
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">📏</div><div class="font-bold text-xl mb-2">Postura corretta</div><div class="text-sm text-text-secondary">Allineamento del corpo, equilibrio, controllo di bacino e spalle.</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">🧠</div><div class="font-bold text-xl mb-2">Attenzione e concentrazione</div><div class="text-sm text-text-secondary">Lavoro sul gesto tecnico con feedback chiaro e immediato.</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">💪</div><div class="font-bold text-xl mb-2">Coordinazione di base</div><div class="text-sm text-text-secondary">Mobilità, attivazione generale e controllo neuromuscolare.</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">🧩</div><div class="font-bold text-xl mb-2">Approccio graduale</div><div class="text-sm text-text-secondary">Dalla simulazione con elastico al tiro su paglione a distanza ridotta.</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">😊</div><div class="font-bold text-xl mb-2">Clima motivante</div><div class="text-sm text-text-secondary">Rinforzi positivi, partecipazione attiva e inclusione di tutti gli allievi.</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">⚖️</div><div class="font-bold text-xl mb-2">Rispetto delle regole</div><div class="text-sm text-text-secondary">Centralità della sicurezza e del rispetto delle consegne dell'istruttore.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="5">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:500px;height:500px;top:-140px;left:-120px;background:var(--color-accent-2);opacity:.11;"></div>
+      <div class="blob" style="width:250px;height:250px;bottom:-50px;right:-20px;background:var(--color-accent-1);opacity:.08;"></div>
+    </div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-8 reveal">Timeline della lezione</h2>
+        <div class="reveal" style="max-width:520px; margin:0 auto 24px auto;">
+          <img src="schema.png"
+               alt="Schema warm up, work out e cool down"
+               style="width:100%; height:auto; display:block; border-radius:18px; background:#ffffff; padding:10px; box-shadow:0 10px 30px rgba(0,0,0,.20);" />
+        </div>
+      <div class="grid desktop-2 grid-cols-[1.05fr_.95fr] gap-8 items-start">
+        <div class="timeline relative space-y-6 reveal">
+          <div class="timeline-item"><div class="text-sm uppercase tracking-[3px] text-accent-2">Fase 1</div><div class="text-xl font-bold">Accoglienza</div><div class="text-text-secondary">Presentazione, disciplina, materiali e regole di sicurezza.</div></div>
+          <div class="timeline-item"><div class="text-sm uppercase tracking-[3px] text-accent-2">Fase 2</div><div class="text-xl font-bold">Warm up • 10 minuti</div><div class="text-text-secondary">Mobilità articolare, coordinazione, elastico, bastone e giochi motori.</div></div>
+          <div class="timeline-item"><div class="text-sm uppercase tracking-[3px] text-accent-2">Fase 3</div><div class="text-xl font-bold">Work out • 40 minuti</div><div class="text-text-secondary">Posizione base, simulazione gesto, tiro al paglione, 3 frecce e correzioni mirate.</div></div>
+          <div class="timeline-item"><div class="text-sm uppercase tracking-[3px] text-accent-2">Fase 4</div><div class="text-xl font-bold">Cool down • 10 minuti</div><div class="text-text-secondary">Respirazione, stretching leggero, rilassamento e feedback conclusivo.</div></div>
+        </div>
+        <div class="glass rounded-3xl p-7 reveal">
+          <div class="text-sm uppercase tracking-[3px] text-text-muted mb-4">Distribuzione del tempo</div>
+          <div class="space-y-5">
+            <div><div class="flex justify-between text-sm mb-2"><span>Warm up</span><span>17%</span></div><div class="bar-track"><div class="bar-fill" data-width="17"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-2"><span>Work out</span><span>66%</span></div><div class="bar-track"><div class="bar-fill" data-width="66"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-2"><span>Cool down</span><span>17%</span></div><div class="bar-track"><div class="bar-fill" data-width="17"></div></div></div>
+          </div>
+          <div class="mt-7 text-sm text-text-secondary">La parte centrale occupa la quota maggiore del tempo perché coincide con il primo apprendimento pratico del gesto tecnico.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="6">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:340px;height:340px;top:-70px;right:-60px;background:var(--color-accent-3);opacity:.09;"></div>
+      <div class="blob" style="width:280px;height:280px;bottom:-60px;left:-30px;background:var(--color-accent-2);opacity:.06;"></div>
+    </div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-7 reveal">Metodo didattico</h2>
+      <div class="grid desktop-2 grid-cols-2 gap-6">
+        <div class="glass rounded-3xl p-7 reveal">
+          <div class="text-sm uppercase tracking-[3px] text-text-muted mb-3">Approccio</div>
+          <div class="text-2xl font-bold mb-3">Globale → Analitico → Globale</div>
+          <div class="text-text-secondary">Si presenta il gesto completo, si scompone nelle sue parti essenziali e poi si ricompone l'esecuzione finale.</div>
+        </div>
+        <div class="glass rounded-3xl p-7 reveal">
+          <div class="text-sm uppercase tracking-[3px] text-text-muted mb-3">Correzione</div>
+          <div class="text-2xl font-bold mb-3">Un errore alla volta</div>
+          <div class="text-text-secondary">Feedback immediato, positivo e chiaro per evitare sovraccarico cognitivo nel principiante.</div>
+        </div>
+      </div>
+      <div class="grid desktop-3 grid-cols-3 gap-5 mt-6">
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">👀</div><div class="font-bold mb-2">Dimostrazione pratica</div><div class="text-sm text-text-secondary">L'istruttore mostra il gesto prima della prova guidata.</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">🔁</div><div class="font-bold mb-2">Ripetizione guidata</div><div class="text-sm text-text-secondary">L'allievo interiorizza progressivamente postura, ancoraggio e rilascio.</div></div>
+        <div class="glass rounded-3xl p-6 reveal"><div class="text-3xl mb-3">✨</div><div class="font-bold mb-2">Rinforzo positivo</div><div class="text-sm text-text-secondary">Partecipazione attiva, fiducia e motivazione sono parte del risultato formativo.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="7">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-60px;left:-40px;background:var(--color-accent-1);opacity:.09;"></div>
+      <div class="blob" style="width:300px;height:300px;bottom:-80px;right:-60px;background:var(--color-accent-2);opacity:.06;"></div>
+    </div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-7 reveal">Adattamento ai destinatari</h2>
+      <div class="grid desktop-2 grid-cols-2 gap-6">
+        <div class="glass rounded-3xl p-8 reveal">
+          <div class="text-4xl mb-4">🧒</div>
+          <div class="text-2xl font-bold mb-3">Bambini</div>
+          <ul class="space-y-3 text-text-secondary text-[1rem]">
+            <li class="reveal">Approccio ludico e semplificato.</li>
+            <li class="reveal">Giochi motori nel riscaldamento.</li>
+            <li class="reveal">Bersagli grandi o palloncini.</li>
+            <li class="reveal">Apprendimento motivante e coinvolgente.</li>
+          </ul>
+        </div>
+        <div class="glass rounded-3xl p-8 reveal">
+          <div class="text-4xl mb-4">🧑</div>
+          <div class="text-2xl font-bold mb-3">Adulti</div>
+          <ul class="space-y-3 text-text-secondary text-[1rem]">
+            <li class="reveal">Approccio tecnico e consapevole.</li>
+            <li class="reveal">Maggiore attenzione alla precisione del gesto.</li>
+            <li class="reveal">Controllo della postura e della trazione.</li>
+            <li class="reveal">Progressione pratica con correzioni mirate.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="text-sm text-text-muted mt-5 reveal">L'attività è adattata all'età, alle capacità e alle esigenze dei partecipanti.</p>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="8">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:340px;height:340px;top:-80px;right:-40px;background:var(--color-accent-2);opacity:.08;"></div>
+      <div class="blob" style="width:270px;height:270px;bottom:-70px;left:-40px;background:var(--color-accent-1);opacity:.07;"></div>
+    </div>
+    <div class="content">
+      <h2 class="font-display text-[clamp(2rem,4vw,3rem)] font-bold mb-7 reveal">Sicurezza e valori educativi</h2>
+      <div class="grid desktop-2 grid-cols-2 gap-6">
+        <div class="glass rounded-3xl p-7 reveal">
+          <div class="text-sm uppercase tracking-[3px] text-text-muted mb-3">Sicurezza</div>
+          <div class="space-y-4 text-text-secondary">
+            <div class="reveal">Rispetto della linea di tiro e tiro solo su comando.</div>
+            <div class="reveal">Recupero frecce solo su segnale dell'istruttore.</div>
+            <div class="reveal">Controllo dell'attrezzatura prima e dopo l'uso.</div>
+            <div class="reveal">Supervisione costante e attenzione continua ai partecipanti.</div>
+          </div>
+        </div>
+        <div class="glass rounded-3xl p-7 reveal">
+          <div class="text-sm uppercase tracking-[3px] text-text-muted mb-3">Valori</div>
+          <div class="space-y-4 text-text-secondary">
+            <div class="reveal">Disciplina e rispetto delle regole.</div>
+            <div class="reveal">Autocontrollo e concentrazione.</div>
+            <div class="reveal">Consapevolezza corporea e partecipazione attiva.</div>
+            <div class="reveal">Ambiente positivo, sicuro e coinvolgente.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="9">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:520px;height:520px;top:-110px;right:-90px;background:var(--color-accent-3);opacity:.12;"></div>
+      <div class="blob" style="width:330px;height:330px;bottom:-80px;left:-70px;background:var(--color-accent-2);opacity:.10;"></div>
+      <div class="blob" style="width:220px;height:220px;top:44%;left:18%;background:var(--color-accent-1);opacity:.10;"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content text-center">
+      <div class="reveal"
+     style="margin:0 auto 1.3rem;max-width:220px;">
+  <img src="Logo-Fitarco-768x403.jpg"
+       alt="Logo FITARCO"
+       style="width:100%;height:auto;border-radius:18px;
+              background:#ffffff;padding:8px;
+              box-shadow:0 18px 46px rgba(0,0,0,.5);" />
+</div>
+      <h2 class="font-display text-[clamp(2.4rem,5vw,4.2rem)] font-black bg-linear-to-br from-accent-1 via-accent-2 to-accent-3 bg-clip-text text-transparent tracking-tight mb-4 reveal">Grazie</h2>
+      <p class="text-[clamp(1rem,1.7vw,1.3rem)] text-text-secondary reveal">Una prima lezione efficace non cerca la prestazione immediata:</p>
+      <p class="text-[clamp(1.05rem,1.9vw,1.4rem)] text-white mt-2 reveal">costruisce basi corrette, fiducia e passione per la disciplina.</p>
+      <p class="text-sm uppercase tracking-[4px] text-text-muted mt-6 reveal">
+  Corso allenatori di primo livello – Project work esame finale
+</p>
+<p class="font-display text-[1.05rem] text-text-secondary mt-2 reveal">
+  Arabella Martorana Genuardi
+</p>
+    </div>
+  </div>
+</div>
+
+<div class="nav-controls" aria-label="Controlli slide">
+  <button class="nav-btn" onclick="changeSlide(-1)" aria-label="Slide precedente">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)" aria-label="Slide successiva">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 9</span>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+function goToSlide(n) { const prev = document.querySelector('.slide.active'); const next = document.querySelector(`.slide[data-slide="${n}"]`); if (prev) prev.classList.remove('active'); if (next) { next.classList.add('active'); animateSlide(next); } current = n; updateNav(); }
+function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current)); counter.textContent = current + ' / ' + total; }
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+function animateSlide(slide) {
+  slide.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(20px)'; el.offsetHeight;
+    const delay = i * 0.08; el.style.transition = `opacity 0.38s ease ${delay}s, transform 0.38s ease ${delay}s`; el.style.opacity = '1'; el.style.transform = 'translateY(0px)';
+  });
+  slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar, i) => { bar.classList.add('fill-init'); bar.style.transition = `width 0.55s ease ${i * 0.08}s`; bar.offsetHeight; bar.style.width = bar.dataset.width + '%'; });
+}
+document.addEventListener('mousemove', (e) => {
+  const spotlight = document.querySelector('.mouse-spotlight');
+  if (spotlight) spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(56,189,248,0.06), transparent 40%)`;
+});
+(function() {
+  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+  (function tick() {
+    const ox = (mouseX - cx) / cx, oy = (mouseY - cy) / cy;
+    document.querySelectorAll('.deco-shape').forEach(shape => {
+      const speed = parseFloat(shape.dataset.speed) || 0.03;
+      shape.style.transform = `translate(${ox * speed * 100}px, ${oy * speed * 100}px)`;
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+window.initParticles = function(canvas, options) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; };
+  resize(); window.addEventListener('resize', resize);
+  const interactive = options.interactive !== false; const count = options.count || (interactive ? 55 : 18);
+  let mx = -1000, my = -1000; const particles = Array.from({ length: count }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, size: Math.random() * 2.5 + 0.8, alpha: Math.random() * 0.35 + 0.1 }));
+  if (interactive) {
+    canvas.addEventListener('mousemove', (e) => { const rect = canvas.getBoundingClientRect(); mx = e.clientX - rect.left; my = e.clientY - rect.top; });
+    canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; });
+  }
+  (function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      if (interactive) { const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx*dx + dy*dy) || 1; if (dist < 120) { const force = (120 - dist) / 120 * 2; p.vx += (dx / dist) * force * 0.1; p.vy += (dy / dist) * force * 0.1; } }
+      p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0; if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = `rgba(245,158,11,${p.alpha})`; ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  })();
+};
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 55 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 20 }));
+try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
